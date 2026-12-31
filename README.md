@@ -12,7 +12,33 @@ AI-assisted multi-pharmacy medicine ordering, inventory, multi-source fulfilment
 
 ---
 
-## Setting Up on Another Laptop
+## Deploy Backend to Render (Free Tier) + Run Mobile Anywhere
+
+Deploy only the FastAPI backend once on Render (backed by Neon PostgreSQL), then run just the Expo frontend on any laptop without installing Python or PostgreSQL locally.
+
+1. In Render Dashboard, choose **New → Blueprint** and connect `Hemanth40/MEDIBRIDGE` (uses [render.yaml](render.yaml)).
+2. Paste your two required secret environment variables when prompted:
+   - `DATABASE_URL` (your Neon PostgreSQL connection string)
+   - `GEMINI_API_KEY` (your Gemini API key)
+   *(Render auto-generates `JWT_SECRET_KEY`, `OTP_HMAC_SECRET`, and `PAYMENT_WEBHOOK_SECRET`, runs `alembic upgrade head`, ensures roles via `seed_phase1.py`, and serves on `$PORT`.)*
+3. Once live (e.g. `https://medibridge-api.onrender.com`), verify `https://<your-service>.onrender.com/health` returns `{"status":"ok","service":"medibridge-api"}`.
+4. **On the other laptop** (mobile only):
+   ```powershell
+   git clone https://github.com/Hemanth40/MEDIBRIDGE.git
+   cd MEDIBRIDGE\mobile
+   npm install
+   ```
+   Create `mobile/.env` from [mobile/.env.example](mobile/.env.example) pointing to your Render URL:
+   ```env
+   EXPO_PUBLIC_API_URL=https://<your-service>.onrender.com/api/v1
+   ```
+   Then start Expo (`npx expo start`) and scan the QR code in Expo Go.
+
+> **Free-Tier Notes:** Render Free instances sleep after 15 minutes of inactivity (first request takes ~30–50s to wake) and use ephemeral disk storage, so files uploaded locally to `backend/storage/private/` do not persist across container restarts unless persistent storage is added. PostgreSQL data in Neon always persists.
+
+---
+
+## Setting Up Locally on Another Laptop
 
 > **Important:** `backend/.env`, `mobile/.env`, and local files in `backend/storage/private/` are excluded from Git for security. Create `.env` files on the new laptop before running.
 

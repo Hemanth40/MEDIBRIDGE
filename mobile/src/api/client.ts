@@ -142,7 +142,7 @@ export async function apiRequest<T>(
     typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timeoutId =
     controller && !rest.signal
-      ? setTimeout(() => controller.abort(), 25_000)
+      ? setTimeout(() => controller.abort(), 60_000)
       : null;
 
   let response: Response;
@@ -157,7 +157,7 @@ export async function apiRequest<T>(
       throw new ApiError(
         408,
         'REQUEST_TIMEOUT',
-        'Request timed out. Check your connection and try again.'
+        'Request timed out. Check your connection or wait a moment if the server is waking up.'
       );
     }
     throw err;
@@ -208,7 +208,7 @@ export async function apiRequest<T>(
     throw new ApiError(
       response.status,
       'INVALID_RESPONSE',
-      'Unexpected server response format. Check backend/ngrok tunnel.'
+      'Unexpected server response format. Check your backend server URL.'
     );
   }
 
