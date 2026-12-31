@@ -1,0 +1,5 @@
+version: "3"
+endpoints:
+  - name: medibridge-gateway
+    upstream:
+      url: 8090
